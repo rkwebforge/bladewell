@@ -86,6 +86,44 @@ rm -r resources/views/components/widget/datepicker resources/js/widget/datepicke
 
 `bladewell:add --installed` updates the widgets whose folder is there, so it won't bring a removed one back, unless a widget you kept still needs it (`field` and `icon` are shared by many), and then it should. PHP helpers and rules it brought, such as `Countries` for the phone, stay in `app/`; they do nothing unused, and you can delete them once nothing references them.
 
+### Loading the larger widgets only where they're used
+
+Every import in `app.js` loads on every page. That's fine for most apps: the bundle doesn't hold up the page from showing, and browsers cache it after the first visit. If Lighthouse lists "Reduce unused JavaScript", or most visitors come once on a slow phone, load the larger widgets only on pages that show them. Replace their imports in `resources/js/app.js` with this, keeping the lines for widgets you've installed:
+
+```js
+// Each one sets itself up when it loads and listens on document, so arriving a moment after the page changes nothing.
+const onDemand = [
+    ['[data-table-root], tr[data-href], tr[data-expandable]', () => import('./widget/table')],
+    ['[data-chat]', () => import('./widget/chat')],
+    ['[data-file-upload]', () => import('./widget/file-upload')],
+    ['[data-image-cropper]', () => import('./widget/image-cropper')],
+    ['[data-date-range]', () => import('./widget/date-range-picker')],
+    ['[data-time-picker]', () => import('./widget/time-picker')],
+    ['[data-filter-builder]', () => import('./widget/filter-builder')],
+    ['[data-phone]', () => import('./widget/phone')],
+    ['[data-calendar]', () => import('./widget/calendar')],
+    ['[data-color-picker]', () => import('./widget/color-picker')],
+    ['[data-price-roll]', () => import('./widget/price-roll')],
+];
+
+const loadWhatsIn = (scope) => {
+    for (let i = onDemand.length - 1; i >= 0; i--) {
+        if (scope.matches?.(onDemand[i][0]) || scope.querySelector(onDemand[i][0])) {
+            onDemand.splice(i, 1)[0][1]();
+        }
+    }
+};
+
+loadWhatsIn(document);
+// A widget that arrives later (a repeater's new row, a table page fetched by Livewire) loads then.
+new MutationObserver((records, observer) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => node.nodeType === Node.ELEMENT_NODE && loadWhatsIn(node)));
+    onDemand.length === 0 && observer.disconnect();
+}).observe(document.documentElement, { childList: true, subtree: true });
+```
+
+Leave the small widgets imported as they are, and these too: `kanban`, `sortable`, `tree` and `clock` give scripts `window.kanban` and the like, which wouldn't be there yet when your own script runs. Load one of them on demand only if you also `await import('./widget/kanban')` before calling it. Vite builds each `import()` into its own file, so check the result with `npm run build`.
+
 What you build on is only ever added to, never renamed or removed: component names, props and the values they take, `data-*` hooks, JS exports, the commands and their flags, and the config keys. A release can still get stricter about input that never worked, such as a mistyped value that used to be ignored and now throws. [CHANGELOG.md](CHANGELOG.md) lists every change by widget, so check the ones you use before updating.
 
 ## AI agents (MCP)

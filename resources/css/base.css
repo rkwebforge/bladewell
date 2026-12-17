@@ -240,12 +240,13 @@
         }
     }
 
+    /* Slides the stripe layer (one stripe wider than the fill) back by one stripe, where it looks just as it started. */
     @keyframes progress-stripes {
         from {
-            background-position: 1rem 0;
+            translate: 0 0;
         }
         to {
-            background-position: 0 0;
+            translate: -1rem 0;
         }
     }
 }

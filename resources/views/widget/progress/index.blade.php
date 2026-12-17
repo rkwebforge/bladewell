@@ -93,16 +93,21 @@
                 'absolute inset-y-0 start-0 rounded-[10px] transition-[width,background-color] duration-500 ease-in-out motion-reduce:transition-none',
                 // High Contrast would paint the fill the page colour, leaving an empty bar.
                 'forced-color-adjust-none forced-colors:bg-[Highlight]',
-                'bg-[linear-gradient(45deg,rgb(255_255_255/0.25)_25%,transparent_25%,transparent_50%,rgb(255_255_255/0.25)_50%,rgb(255_255_255/0.25)_75%,transparent_75%,transparent)] bg-size-[1rem_1rem] animate-progress-stripes motion-reduce:animate-none' => $striped,
                 // Indeterminate: a short bar sliding across. Reduced motion slows it rather than stopping it: a still bar
                 // would read as 40% done.
                 'group-data-indeterminate/progress:w-2/5! group-data-indeterminate/progress:animate-progress-slide rtl:group-data-indeterminate/progress:animate-progress-slide-rtl motion-reduce:group-data-indeterminate/progress:[animation-duration:10s]',
                 // A class, not style="": see the ranges at the end of base.css.
                 "w-[{$percent}%]",
-                // Inside labels: the fill clips its own white copy of the label (below).
-                'overflow-hidden' => $inside,
+                // The fill clips its own white copy of an inside label, and the stripe layer (both below).
+                'overflow-hidden' => $inside || $striped,
             ])
         >
+            {{-- The stripes are a layer one stripe wider than the fill, slid back by one stripe and repeated, so they seem to
+                 drift. Moving a layer (translate) runs off the main thread; moving the background (background-position)
+                 repaints every frame, which Lighthouse flags. left/right, not start/end: they drift left either way. --}}
+            @if ($striped)
+                <div aria-hidden="true" class="absolute inset-y-0 left-0 -right-4 bg-[linear-gradient(45deg,rgb(255_255_255/0.25)_25%,transparent_25%,transparent_50%,rgb(255_255_255/0.25)_50%,rgb(255_255_255/0.25)_75%,transparent_75%,transparent)] bg-size-[1rem_1rem] animate-progress-stripes motion-reduce:animate-none"></div>
+            @endif
             {{-- No one colour reads on both a dark fill and the light track, so the label is drawn twice: dark over
                  the track, and this white copy, as wide as the whole bar (100cqw), cut off where the fill ends.
                  Not for an indeterminate bar, whose fill slides and would carry the copy with it. --}}

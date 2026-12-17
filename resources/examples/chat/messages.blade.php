@@ -13,7 +13,7 @@
             @if ($message->files !== [])
                 <x-slot:attachments>
                     @foreach ($message->files as $file)
-                        <x-widget.chat.attachment :href="$file['url']" :name="$file['name']" :size="$file['size']" :preview="$file['preview'] ?? null" />
+                        <x-widget.chat.attachment :href="$file['url']" :name="$file['name']" :size="$file['size']" :preview="$file['preview'] ?? null" :width="$file['width'] ?? null" :height="$file['height'] ?? null" />
                     @endforeach
                 </x-slot:attachments>
             @endif

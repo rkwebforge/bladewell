@@ -14,6 +14,11 @@
     'preview' => null,
     // What the picture shows, for screen readers. Defaults to the file's name.
     'alt' => null,
+    // The preview's width in pixels, if you stored it at upload. With height, the page keeps room for the picture while it
+    // loads, so the conversation doesn't jump; without both, it takes its room when it arrives.
+    'width' => null,
+    // The preview's height in pixels, with width.
+    'height' => null,
 ])
 
 @php
@@ -48,6 +53,17 @@
             : number_format($amount, $decimals)).' '.$units[$power];
     }
     $ring = 'focus-visible:ring-primary outline-none focus-visible:ring-2';
+
+    // A picture the browser hasn't sized yet takes no room, then pushes the messages below it down when it arrives.
+    // With its size known, width and height attributes keep the room, scaled here to the 14rem (224px) it's shown at
+    // most: the CSS can't do that before the picture loads.
+    $box = null;
+    if (is_numeric($width) && is_numeric($height) && $width > 0 && $height > 0) {
+        $scale = min(1, 224 / $height);
+        $box = ['width' => max(1, (int) round($width * $scale)), 'height' => max(1, (int) round($height * $scale))];
+    }
+    // w-auto would override the width attribute, leaving the browser nothing to size the picture by before it loads.
+    $image = $box ? 'h-auto max-h-56 max-w-full object-cover' : 'max-h-56 w-auto max-w-full object-cover';
 @endphp
 
 @if ($preview)
@@ -57,9 +73,9 @@
             target="_blank"
             rel="noopener"
             {{ $attributes->class(['border-line block overflow-hidden rounded-xl border focus-visible:ring-offset-2 focus-visible:ring-offset-surface', $ring]) }}
-        ><img src="{{ $preview }}" alt="{{ $alt ?? $name }}" class="max-h-56 w-auto max-w-full object-cover"><span class="sr-only"> (opens in a new tab)</span></a>
+        ><img src="{{ $preview }}" alt="{{ $alt ?? $name }}" @if ($box) width="{{ $box['width'] }}" height="{{ $box['height'] }}" @endif class="{{ $image }}"><span class="sr-only"> (opens in a new tab)</span></a>
     @else
-        <span {{ $attributes->class(['border-line block overflow-hidden rounded-xl border']) }}><img src="{{ $preview }}" alt="{{ $alt ?? $name }}" class="max-h-56 w-auto max-w-full object-cover"></span>
+        <span {{ $attributes->class(['border-line block overflow-hidden rounded-xl border']) }}><img src="{{ $preview }}" alt="{{ $alt ?? $name }}" @if ($box) width="{{ $box['width'] }}" height="{{ $box['height'] }}" @endif class="{{ $image }}"></span>
     @endif
 @else
     <{{ $linked ? 'a' : 'div' }}

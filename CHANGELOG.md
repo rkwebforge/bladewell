@@ -10,6 +10,17 @@ Component names, props and their values, `data-*` hooks, JS exports, the `bladew
 
 ## [Unreleased]
 
+## [1.5.7] - 2026-12-17
+
+### Added
+
+- **chat**: `chat.attachment` takes `width` and `height`, the preview's size in pixels. The page keeps room for the picture while it loads, at its own shape, so the conversation doesn't jump (no layout shift for Lighthouse to count). Without them, previews show as before.
+- The README shows how to load the larger widgets' JS only on pages that use them, for Lighthouse's "Reduce unused JavaScript", and the Laravel Boost guidelines point your agent there. Run `php artisan boost:update`.
+
+### Changed
+
+- **progress**: `striped` bars move their stripes as a layer instead of moving the background, so the browser animates them without repainting each frame (Lighthouse's "Avoid non-composited animations"). They look the same.
+
 ## [1.5.6] - 2026-11-24
 
 ### Added
@@ -489,7 +500,8 @@ Component names, props and their values, `data-*` hooks, JS exports, the `bladew
 - `bladewell.lock`, so updates replace only files you haven't edited.
 - Livewire 3 and 4 support, with `wire:model` on every form control.
 
-[Unreleased]: https://github.com/rkwebforge/bladewell/compare/v1.5.6...HEAD
+[Unreleased]: https://github.com/rkwebforge/bladewell/compare/v1.5.7...HEAD
+[1.5.7]: https://github.com/rkwebforge/bladewell/compare/v1.5.6...v1.5.7
 [1.5.6]: https://github.com/rkwebforge/bladewell/compare/v1.5.5...v1.5.6
 [1.5.5]: https://github.com/rkwebforge/bladewell/compare/v1.5.4...v1.5.5
 [1.5.4]: https://github.com/rkwebforge/bladewell/compare/v1.5.3...v1.5.4
